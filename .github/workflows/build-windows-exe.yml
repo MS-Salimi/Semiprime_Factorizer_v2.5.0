@@ -1,0 +1,82 @@
+# ==============================================================================
+# File:            .github/workflows/build-windows-exe.yml
+# Purpose:         Automated GitHub Actions workflow that verifies all unit
+#                  tests and builds the standalone 64-bit Windows executable
+#                  `Semiprime_Factorizer.exe` (v2.5.0) with static CRT, custom
+#                  Prism_2rays.ico icon, and Windows Properties metadata.
+# Structure:       1. Triggers: push to main/master, version tags (v*), and
+#                     manual execution via GitHub Actions workflow_dispatch.
+#                  2. Environment: windows-latest, stable Rust MSVC x64, MSVC
+#                     Developer Command Prompt (rc.exe), and Cargo caching.
+#                  3. Build & Verification: release unit tests followed by
+#                     release binary build and executable integrity check.
+#                  4. Publishing: uploads GitHub Actions Artifact and attaches
+#                     Semiprime_Factorizer.exe to GitHub Releases on v* tags.
+# Required Inputs: Complete repository root containing Cargo.toml, build.rs,
+#                  .cargo/config.toml, src/*, and assets/*.
+# Final Output:    Downloadable artifact `Semiprime_Factorizer-windows-x64`
+#                  and permanent Release asset `Semiprime_Factorizer.exe`.
+# ==============================================================================
+
+name: Build Semiprime_Factorizer EXE
+
+on:
+  push:
+    branches: [ "main", "master" ]
+    tags: [ "v*" ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows-x64:
+    name: Build Semiprime_Factorizer.exe (Windows x64)
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install stable Rust toolchain (x86_64-pc-windows-msvc)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+
+      - name: Activate MSVC Developer Command Prompt (enables rc.exe)
+        uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Cache Cargo registry and compiled dependencies
+        uses: Swatinem/rust-cache@v2
+
+      - name: Execute Rust unit test suite (Montgomery, Hensel, ECM, SIQS)
+        run: cargo test --release --target x86_64-pc-windows-msvc
+
+      - name: Compile standalone Semiprime_Factorizer.exe
+        run: cargo build --release --target x86_64-pc-windows-msvc
+
+      - name: Verify executable binary and metadata
+        shell: pwsh
+        run: |
+          $exe = "target\x86_64-pc-windows-msvc\release\Semiprime_Factorizer.exe"
+          if (-not (Test-Path $exe)) { throw "Expected binary missing at $exe" }
+          $info = (Get-Item $exe).VersionInfo
+          Write-Host "File:         $($info.OriginalFilename)"
+          Write-Host "Version:      $($info.ProductVersion) ($($info.FileVersion))"
+          Write-Host "Company:      $($info.CompanyName)"
+          Write-Host "Description:  $($info.FileDescription)"
+          Write-Host "Copyright:    $($info.LegalCopyright)"
+          Write-Host "Size (bytes): $((Get-Item $exe).Length)"
+
+      - name: Upload Semiprime_Factorizer.exe as Workflow Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Semiprime_Factorizer-windows-x64
+          path: target/x86_64-pc-windows-msvc/release/Semiprime_Factorizer.exe
+          if-no-files-found: error
+
+      - name: Attach Semiprime_Factorizer.exe to GitHub Release (on v* tags)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: target/x86_64-pc-windows-msvc/release/Semiprime_Factorizer.exe
