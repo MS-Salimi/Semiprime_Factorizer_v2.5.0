@@ -1,4 +1,23 @@
 # Semiprime_Factorizer v2.5.0
+<p align="center">
+  <a href="https://github.com/MS-Salimi/Semiprime_Factorizer_v2.5.0/releases/latest">
+    <img src="https://img.shields.io/github/v/release/MS-Salimi/Semiprime_Factorizer_v2.5.0?style=flat-square&color=2563eb&label=Latest%20Release" alt="Latest Release">
+  </a>
+  <a href="https://github.com/MS-Salimi/Semiprime_Factorizer_v2.5.0/releases">
+    <img src="https://img.shields.io/github/downloads/MS-Salimi/Semiprime_Factorizer_v2.5.0/total?style=flat-square&color=16a34a&label=Downloads" alt="Total Downloads">
+  </a>
+  <a href="https://github.com/MS-Salimi/Semiprime_Factorizer_v2.5.0/actions/workflows/build-windows-exe.yml">
+    <img src="https://github.com/MS-Salimi/Semiprime_Factorizer_v2.5.0/actions/workflows/build-windows-exe.yml/badge.svg" alt="Build Semiprime_Factorizer EXE">
+  </a>
+  <img src="https://img.shields.io/badge/Platform-Windows%20x64-0078D6?style=flat-square" alt="Windows x64">
+  <img src="https://img.shields.io/badge/Built%20with-Rust%20%2B%20egui-dea584?style=flat-square&logo=rust&logoColor=white" alt="Rust + egui">
+</p>
+
+<p align="center">
+  <a href="https://github.com/MS-Salimi/Semiprime_Factorizer_v2.5.0/releases/latest/download/Semiprime_Factorizer.exe">
+    <img src="https://img.shields.io/badge/Download_Latest-Semiprime__Factorizer.exe-16a34a?style=for-the-badge&logo=github&logoColor=white" alt="Download Semiprime_Factorizer.exe">
+  </a>
+</p>
 
 **Developer:** `MS_Salimi`  
 **Version:** `2.5.0`  
