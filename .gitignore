@@ -1,0 +1,4 @@
+# Rust build directory and runtime-exported CSV reports
+/target
+**/*.rs.bk
+Semiprime_Factorizer_*_stages.csv
