@@ -301,7 +301,7 @@ impl FactorizerApp {
             .fill(bg)
             .rounding(egui::Rounding::same(6.0))
             .inner_margin(egui::Margin::same(10.0))
-            .stroke(egui::Stroke::new(1.0, border))
+            .stroke(egui::Stroke::new(1.0_f32, border))
             .show(ui, |ui| {
                 ui.set_min_width(ui.available_width());
                 ui.label(egui::RichText::new(label).size(10.5).strong().color(lbl_col));

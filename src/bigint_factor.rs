@@ -248,7 +248,7 @@ where
                             g = q.gcd(n);
                             k_step += lim;
                         }
-                        r = r.saturating_shl(1);
+                        r = r.saturating_mul(2);
                     }
 
                     if g == *n {
@@ -551,10 +551,8 @@ where
         total_curves += tier_curves_done.load(Ordering::Relaxed);
         sigma_base += (curves as u64) * 11 + 17;
 
-        if let Ok(guard) = found_factor.lock() {
-            if let Some(f) = guard.clone() {
-                return (Some(f), total_curves);
-            }
+        if let Some(f) = found_factor.into_inner().unwrap_or(None) {
+            return (Some(f), total_curves);
         }
     }
 
@@ -946,7 +944,7 @@ where
                             exps.push((0, tz as u32));
                         }
 
-                        for (idx, &p_fb) in fb_ref.iter().enumerate().skip(1) {
+                        for (idx, _) in fb_ref.iter().enumerate().skip(1) {
                             if rem.is_one() {
                                 break;
                             }
@@ -992,7 +990,8 @@ where
                     }
 
                     // Merge relations into shared collector.
-                    let mut col = collector_ref.lock().unwrap();
+                    let mut col_guard = collector_ref.lock().unwrap();
+                    let col = &mut *col_guard;
                     col.polys_processed += 1;
                     for rel in local_full {
                         col.relations.push(rel);
@@ -1010,10 +1009,11 @@ where
                             let exps_vec: Vec<(usize, u32)> = combined.into_iter().collect();
                             let x_comb = (&rel.x_val * &other.x_val) % n;
                             let y_comb = (((&rel.y_extra * &other.y_extra) % n) * BigUint::from(lp)) % n;
+                            let comb_sign = rel.sign_neg ^ other.sign_neg;
                             col.relations.push(SmoothRelation {
                                 x_val: x_comb,
                                 y_extra: y_comb,
-                                sign_neg: rel.sign_neg ^ other.sign_neg,
+                                sign_neg: comb_sign,
                                 exps: exps_vec,
                             });
                         } else {
@@ -1026,7 +1026,7 @@ where
                     if rel_cnt >= col.needed {
                         done_ref.store(true, Ordering::Release);
                     }
-                    drop(col);
+                    drop(col_guard);
 
                     if tid == 0 && (polys % 4 == 0) {
                         report_progress(format!(
@@ -1039,10 +1039,8 @@ where
         }
     });
 
-    if let Ok(guard) = direct_factor.lock() {
-        if let Some(f) = guard.clone() {
-            return (Some(f), 0);
-        }
+    if let Some(f) = direct_factor.into_inner().unwrap_or(None) {
+        return (Some(f), 0);
     }
     if cancel.load(Ordering::Relaxed) {
         return (None, 0);

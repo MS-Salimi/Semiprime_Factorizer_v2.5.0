@@ -412,7 +412,7 @@ pub fn parallel_pollard_rho_mont128(
                             g = gcd_u128(q, n);
                             k_step += lim;
                         }
-                        r = r.saturating_shl(1);
+                        r = r.saturating_mul(2);
                     }
 
                     if g == n {
